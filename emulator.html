@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGNUM MOTORVEN — Emulador Móvil</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, #162238 0%, #0b111e 60%, #060911 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 14px;
+      overflow-x: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(12px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      font-size: 13px;
+    }
+
+    .toolbar-brand {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 8px;
+      border-right: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .toolbar select,
+    .toolbar button,
+    .toolbar a {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .toolbar select:hover,
+    .toolbar button:hover,
+    .toolbar a:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: top center;
+    }
+
+    /* Marco del Teléfono */
+    .phone-frame {
+      position: relative;
+      padding: 14px;
+      border-radius: 52px;
+      background: linear-gradient(145deg, #2d3748 0%, #111827 45%, #1f2937 100%);
+      box-shadow:
+        0 0 0 2px #475569,
+        0 0 0 5px #0f172a,
+        0 28px 70px rgba(0, 0, 0, 0.75),
+        inset 0 0 6px rgba(255, 255, 255, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    /* Botones laterales físicos */
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 120px;
+      width: 3px;
+      height: 32px;
+      background: #475569;
+      border-radius: 3px 0 0 3px;
+      box-shadow: 0 48px 0 #475569, 0 92px 0 #475569;
+    }
+
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 155px;
+      width: 3px;
+      height: 68px;
+      background: #475569;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .phone-screen-wrap {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 40px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid #020617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status bar superior con Dynamic Island (no tapa el header de la app) */
+    .status-bar {
+      height: 40px;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 22px 0;
+      font-size: 12px;
+      font-weight: 700;
+      position: relative;
+      user-select: none;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 26px;
+      background: #05070b;
+      border-radius: 999px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+
+    .dynamic-island .camera {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #1e293b 55%, #020617 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    /* Barra inferior Home Indicator */
+    .home-indicator {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.55);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    iframe#app-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-brand"><span class="dot"></span>SIGNUM MÓVIL</span>
+    <select id="device-select" title="Tamaño de dispositivo">
+      <option value="390x844">iPhone 15 Pro (390×844)</option>
+      <option value="375x667">iPhone SE (375×667)</option>
+      <option value="412x915">Android Pixel (412×915)</option>
+    </select>
+    <select id="zoom-select" title="Escala en pantalla">
+      <option value="auto">Escala Auto</option>
+      <option value="1">100%</option>
+      <option value="0.85">85%</option>
+      <option value="0.75">75%</option>
+    </select>
+    <button id="reload-btn" type="button">↻ Recargar</button>
+    <a href="/?mobile=1" target="_blank" rel="noopener">Abrir pantalla completa</a>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="phone-frame">
+      <div class="phone-screen-wrap" id="screen-wrap">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="dynamic-island"><span class="camera"></span></div>
+          <span class="status-icons">5G ▮▮▮</span>
+        </div>
+        <iframe id="app-frame" src="/?mobile=1" title="SIGNUM MOTORVEN Móvil"></iframe>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const screenWrap = document.getElementById('screen-wrap');
+    const stage = document.getElementById('stage');
+    const frame = document.getElementById('app-frame');
+    const deviceSelect = document.getElementById('device-select');
+    const zoomSelect = document.getElementById('zoom-select');
+    const reloadBtn = document.getElementById('reload-btn');
+
+    function applyScale() {
+      const mode = zoomSelect.value;
+      if (mode !== 'auto') {
+        stage.style.transform = `scale(${mode})`;
+        return;
+      }
+      const availH = window.innerHeight - 90;
+      const frameH = screenWrap.offsetHeight + 36;
+      const scale = Math.min(1, Math.max(0.55, availH / frameH));
+      stage.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+
+    deviceSelect.addEventListener('change', () => {
+      const [w, h] = deviceSelect.value.split('x').map(Number);
+      screenWrap.style.width = `${w}px`;
+      screenWrap.style.height = `${h}px`;
+      applyScale();
+    });
+
+    zoomSelect.addEventListener('change', applyScale);
+    window.addEventListener('resize', applyScale);
+
+    reloadBtn.addEventListener('click', () => {
+      frame.src = '/?mobile=1&t=' + Date.now();
+    });
+
+    applyScale();
+  </script>
+</body>
+</html>
