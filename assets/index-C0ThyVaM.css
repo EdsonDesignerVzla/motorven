@@ -8,3 +8,11 @@
   .modal-content>div:first-child>div:last-child{flex-wrap:wrap!important;max-width:100%!important}
   .modal-content>div{max-width:100%!important;box-sizing:border-box!important}
 }
+
+@media (max-width:420px){
+  .mobile-quick-action-btn{white-space:normal;text-align:center;line-height:1.2;font-size:clamp(.64rem,2.8vw,.76rem);padding:9px 8px}
+  .mobile-telemetry-value{font-size:clamp(.76rem,3.6vw,1rem)!important}
+}
+@media (max-width:360px){
+  .mobile-segmented-tabs[aria-label="Filtrar inventario por almacén"] .mobile-segmented-tab svg{display:none}
+}
