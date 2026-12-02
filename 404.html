@@ -12,9 +12,49 @@
       (function() {
         const saved = localStorage.getItem('signum_theme') || 'light';
         document.documentElement.setAttribute('data-theme', saved);
+
+        // Protección contra caché vieja y colas offline obsoletas de inventario
+        try {
+          const EPOCH = '2026-12-02T14:00:00Z';
+          const EPOCH_MS = Date.parse(EPOCH);
+          const MAX_STOCK_QUEUE_AGE_MS = 12 * 60 * 60 * 1000; // 12 horas
+          const nowMs = Date.now();
+          const prevEpoch = localStorage.getItem('signum_cache_epoch');
+
+          if (prevEpoch !== EPOCH) {
+            localStorage.removeItem('sm_products_v4_fiscal');
+            localStorage.setItem('signum_cache_epoch', EPOCH);
+          }
+
+          const rawQueue = localStorage.getItem('signum_offline_sync_queue');
+          if (rawQueue) {
+            const parsed = JSON.parse(rawQueue);
+            if (Array.isArray(parsed)) {
+              const cleaned = parsed.filter(function(item) {
+                if (!item) return false;
+                const ent = String(item.entity || '');
+                if (ent !== 'stock_delta' && ent !== 'product') return true;
+                const ts = Date.parse(item.timestamp || '');
+                if (!Number.isFinite(ts)) return false;
+                if (ts < EPOCH_MS) return false;
+                if ((nowMs - ts) > MAX_STOCK_QUEUE_AGE_MS) return false;
+                return true;
+              });
+              if (cleaned.length !== parsed.length) {
+                localStorage.setItem('signum_offline_sync_queue', JSON.stringify(cleaned));
+              }
+            }
+          }
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+              regs.forEach(function(r) { r.unregister(); });
+            }).catch(function() {});
+          }
+        } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Dn873DDM.js?v=20261202-3"></script>
+    <script type="module" crossorigin src="./assets/index-Dn873DDM.js?v=20261202-4"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-QTnfLwEv.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-CxIdjiPK.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-charts-BSAKxhkP.js">
@@ -22,7 +62,7 @@
     <link rel="modulepreload" crossorigin href="./assets/vendor-icons-j5-euV8M.js">
     <link rel="modulepreload" crossorigin href="./assets/real-data-dump-DLUQtx_E.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-pdf-8ElQexcv.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-C0ThyVaM.css?v=20261202-3">
+    <link rel="stylesheet" crossorigin href="./assets/index-C0ThyVaM.css?v=20261202-4">
   </head>
   <body>
     <div id="root">
