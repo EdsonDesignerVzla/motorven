@@ -1,9 +1,10 @@
 {
-  "url": "https://api.signummotorven.com",
+  "url": "https://sapphire-information-christine-capital.trycloudflare.com",
   "lanUrls": [
-    "http://192.168.0.3:54321",
+    "http://192.168.0.6:54321",
     "http://26.45.7.149:54321",
+    "http://192.168.0.5:54321",
     "http://26.229.220.202:54321"
   ],
-  "updatedAt": "2026-12-03T15:45:56.510Z"
+  "updatedAt": "2026-12-03T17:50:11.665Z"
 }
